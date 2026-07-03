@@ -1,0 +1,9 @@
+{
+  "ExpandedNodes": [
+    "\\public",
+    "\\src",
+    "\\src-tauri",
+    "\\src-tauri\\cpp"
+  ],
+  "PreviewInSolutionExplorer": false
+}

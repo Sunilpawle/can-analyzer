@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>CAN Analyzer</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #0d1117;
+           color: #e0e0e0; height: 100vh; display: flex;
+           flex-direction: column; overflow: hidden; }
+
+    /* Toolbar */
+    .toolbar { display: flex; align-items: center; gap: 8px;
+               padding: 10px 14px; background: #161b22;
+               border-bottom: 1px solid #21262d; flex-shrink: 0; }
+    .toolbar h2 { color: #60a5fa; font-size: 15px; margin-right: 8px; }
+    input { background: #21262d; border: 1px solid #30363d;
+            color: #e0e0e0; padding: 6px 10px; border-radius: 6px; width: 130px; }
+    .btn { padding: 6px 14px; border-radius: 6px; border: none;
+           cursor: pointer; font-size: 13px; font-weight: 500; }
+    .btn-green { background: #238636; color: white; }
+    .btn-red   { background: #da3633; color: white; }
+    .btn-blue  { background: #1f6feb; color: white; }
+    .btn:disabled { background: #21262d; color: #484f58; cursor: not-allowed; }
+    #status-badge { padding: 5px 12px; border-radius: 20px;
+                    background: #374151; font-size: 12px; margin-left: 4px; }
+    #log-msg { font-size: 12px; color: #6b7280; margin-left: 6px; }
+    #frame-counter { font-size: 12px; color: #3b82f6; margin-left: auto; }
+
+    /* Charts */
+    .charts { display: grid; grid-template-columns: 1fr 1fr 1fr;
+              gap: 10px; padding: 10px 14px; flex-shrink: 0; }
+    .chart-card { background: #161b22; border: 1px solid #21262d;
+                  border-radius: 8px; padding: 8px; height: 130px; }
+    .chart-card h4 { font-size: 11px; color: #6b7280; margin-bottom: 4px; }
+    canvas { height: 100px !important; }
+
+    /* Frame log */
+    .frame-log { flex: 1; margin: 0 14px 12px; background: #161b22;
+                 border: 1px solid #21262d; border-radius: 8px;
+                 overflow: hidden; display: flex; flex-direction: column; }
+    .log-header { display: flex; align-items: center; justify-content: space-between;
+                  padding: 7px 12px; border-bottom: 1px solid #21262d; flex-shrink: 0; }
+    .log-header span { font-size: 12px; color: #6b7280; }
+    .log-header button { padding: 3px 10px; border-radius: 4px; border: none;
+                         background: #21262d; color: #9ca3af; cursor: pointer; font-size: 11px; }
+    .table-wrap { overflow-y: auto; flex: 1; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th { padding: 6px 10px; text-align: left; color: #484f58; font-weight: 500;
+         position: sticky; top: 0; background: #161b22; border-bottom: 1px solid #21262d; }
+    td { padding: 4px 10px; border-bottom: 1px solid #0d1117; }
+    tr:hover td { background: #1c2128; }
+    .id-tag { background: #1e3a5f; color: #60a5fa; padding: 1px 6px;
+              border-radius: 4px; font-family: monospace; font-size: 11px; }
+    .mono { font-family: monospace; color: #8b949e; }
+    .sig { font-size: 11px; color: #9ca3af; margin-right: 8px; }
+    .sig b { color: #34d399; }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <h2>🚗 CAN Analyzer</h2>
+    <input id="iface-input" value="vcan0" placeholder="Interface"/>
+    <button class="btn btn-green" id="btn-start" onclick="startCAN()">▶ Start</button>
+    <button class="btn btn-red"   id="btn-stop"  onclick="stopCAN()" disabled>⏹ Stop</button>
+    <button class="btn btn-blue"  onclick="loadDBC()">📂 Load DBC</button>
+    <span id="status-badge">🔴 Disconnected</span>
+    <span id="log-msg"></span>
+    <span id="frame-counter">0 frames</span>
+  </div>
+
+  <div class="charts">
+    <div class="chart-card">
+      <h4>⚙️ RPM</h4>
+      <canvas id="chart-rpm"></canvas>
+    </div>
+    <div class="chart-card">
+      <h4>🌡️ Temperature (°C)</h4>
+      <canvas id="chart-temp"></canvas>
+    </div>
+    <div class="chart-card">
+      <h4>🚀 Speed (km/h)</h4>
+      <canvas id="chart-speed"></canvas>
+    </div>
+  </div>
+
+  <div class="frame-log">
+    <div class="log-header">
+      <span>Live Frame Log</span>
+      <button onclick="clearLog()">🗑 Clear</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time (ms)</th>
+            <th>CAN ID</th>
+            <th>DLC</th>
+            <th>Data (hex)</th>
+            <th>Signals</th>
+          </tr>
+        </thead>
+        <tbody id="frame-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
